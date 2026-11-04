@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>การประเมินบุคลิกภาพกับการบริหารเวลา (Personality &amp; Time Management) | คณะนิเทศศาสตร์ จุฬาฯ</title>
+<style>
+  :root{
+    --navy:#1A237E; --blue:#1565C0;
+    --gray:#37474F; --light:#ECEFF1;
+    --structure:#1565C0; --structure-lt:#E3F2FD;
+    --people:#00695C; --people-lt:#E0F2F1;
+    --idea:#EF6C00; --idea-lt:#FFF3E0;
+    --control:#C62828; --control-lt:#FFEBEE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Sarabun','TH Sarabun New',sans-serif;background:var(--light);color:var(--gray);font-size:16px;line-height:1.6;padding-bottom:60px;}
+
+  .header{background:linear-gradient(135deg,var(--navy),#283593);color:#fff;text-align:center;padding:32px 16px 28px;}
+  .header h1{font-size:1.3rem;font-weight:700;margin-bottom:6px;}
+  .header p{font-size:0.9rem;opacity:0.9;}
+
+  .container{max-width:720px;margin:0 auto;padding:0 16px;}
+
+  .scale-box{background:#fff;border-radius:12px;padding:18px 20px;margin-top:-18px;box-shadow:0 2px 10px rgba(0,0,0,0.08);}
+  .scale-box h2{font-size:1.05rem;color:var(--navy);margin-bottom:10px;}
+  .scale-box p{font-size:0.88rem;}
+
+  .progress-wrap{position:sticky;top:0;background:var(--light);padding:10px 16px 6px;z-index:10;}
+  .progress-bar{height:8px;background:#dfe3e8;border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--blue);width:0%;transition:width .2s;}
+  .progress-text{font-size:0.8rem;text-align:right;color:var(--gray);margin-top:4px;}
+
+  .question{background:#fff;border-radius:12px;padding:18px;margin:14px 0;box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+  .q-num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:0.85rem;margin-right:8px;flex-shrink:0;}
+  .scenario{font-weight:600;color:var(--navy);margin-bottom:14px;font-size:0.95rem;display:flex;align-items:flex-start;gap:2px;}
+  .scenario span.txt{flex:1;}
+
+  .opt-btn{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;border:2px solid #dfe3e8;color:var(--gray);background:#fff;cursor:pointer;font-size:0.9rem;font-family:inherit;margin-bottom:8px;line-height:1.5;}
+  .opt-btn:last-child{margin-bottom:0;}
+  .opt-btn.selected{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;}
+
+  .submit-wrap{text-align:center;margin:30px 0;}
+  #submitBtn{background:var(--navy);color:#fff;border:none;padding:14px 40px;font-size:1.05rem;font-weight:700;border-radius:30px;cursor:pointer;box-shadow:0 4px 12px rgba(26,35,126,0.35);font-family:inherit;}
+  #submitBtn:hover{background:var(--blue);}
+
+  #results{display:none;}
+  .result-card{background:#fff;border-radius:14px;padding:24px 20px;margin-top:10px;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+  .result-card h2{color:var(--navy);font-size:1.15rem;margin-bottom:16px;text-align:center;}
+
+  .bar-row{margin-bottom:14px;}
+  .bar-label{display:flex;justify-content:space-between;font-size:0.92rem;font-weight:600;color:var(--navy);margin-bottom:4px;}
+  .bar-bg{background:#ECEFF1;border-radius:6px;height:16px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px;transition:width .6s ease;}
+
+  .dominant-wrap{margin-top:22px;padding:18px;border-radius:12px;}
+  .dominant-wrap h3{font-size:1.05rem;margin-bottom:8px;}
+  .dominant-wrap p{font-size:0.88rem;margin-bottom:10px;}
+  .dominant-wrap ul{margin:0 0 0 20px;font-size:0.85rem;}
+  .dominant-wrap ul li{margin-bottom:4px;}
+
+  .tie-note{font-size:0.8rem;color:#607D8B;text-align:center;margin-top:14px;font-style:italic;}
+
+  .restart{display:block;margin:22px auto 0;background:none;border:2px solid var(--navy);color:var(--navy);padding:10px 26px;border-radius:24px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .restart:hover{background:var(--navy);color:#fff;}
+
+  .warn{color:var(--red);text-align:center;font-size:0.85rem;margin-top:8px;display:none;color:#C62828;}
+  .question.missing{outline:2px solid #C62828;}
+  footer{text-align:center;font-size:0.75rem;color:#90A4AE;margin-top:30px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>การประเมินบุคลิกภาพกับการบริหารเวลา</h1>
+  <p>Personality &amp; Time Management Assessment · นิสิตคณะนิเทศศาสตร์</p>
+</div>
+
+<div class="container">
+
+  <div class="scale-box">
+    <h2>วัตถุประสงค์</h2>
+    <p>กรุณาใช้แบบประเมินชุดนี้เพื่อประเมินบุคลิกภาพของคุณ โดยตอบคำถามด้วยความซื่อสัตย์และตรงกับความรู้สึกของตัวเองมากที่สุด ในแต่ละสถานการณ์ให้เลือกคำตอบเพียง 1 ข้อที่ใกล้เคียงกับตัวคุณที่สุด</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">ตอบแล้ว 0 / 10 ข้อ</div>
+  </div>
+
+  <div id="quizWrap">
+    <div id="questionsContainer"></div>
+    <div class="submit-wrap">
+      <button id="submitBtn">ดูผลการประเมิน</button>
+      <div class="warn" id="warnMsg">กรุณาตอบคำถามที่ไฮไลต์สีแดงให้ครบก่อนดูผลค่ะ</div>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="result-card">
+      <h2>ผลการประเมินบุคลิกภาพกับการบริหารเวลา</h2>
+      <div id="barsContainer"></div>
+      <div id="dominantContainer"></div>
+      <div id="tieNote" class="tie-note" style="display:none;"></div>
+      <button type="button" class="restart" id="restartBtn">ทำแบบประเมินอีกครั้ง</button>
+    </div>
+  </div>
+
+  <footer>The Bridge Co., Ltd. · Personality &amp; Time Management Assessment · Faculty of Communication Arts, Chulalongkorn University</footer>
+</div>
+
+<script>
+(function(){
+  var STYLES = {
+    structure: {
+      key:'structure', name:'Structure', nameTh:'สไตล์มุ่งโครงสร้าง',
+      color:'#1565C0', bg:'#E3F2FD',
+      trait:'ชอบวางแผนอย่างรอบคอบ ต้องการข้อมูลและรายละเอียดให้ครบก่อนเริ่มลงมือ เน้นความถูกต้อง เป็นระบบ และมองภาพรวมของงานทั้งหมด',
+      tips:['มองงานทั้งหมดให้รอบด้าน','คิดต่างมุมเพื่อให้ได้ผลลัพธ์','กำกับดูแลเรื่องประสิทธิภาพ','ระวังอย่าใช้เวลากับการวางแผนนานเกินไปจนลงมือช้า']
+    },
+    people: {
+      key:'people', name:'People', nameTh:'สไตล์มุ่งคน',
+      color:'#00695C', bg:'#E0F2F1',
+      trait:'ให้ความสำคัญกับความรู้สึกและความเห็นของผู้อื่น ต้องการฉันทามติและการมีส่วนร่วมของทุกคนก่อนตัดสินใจ',
+      tips:['ตั้งสติและไม่ใช้อารมณ์นำการตัดสินใจ','พิจารณาสิ่งที่ต้องทำและบุคคลที่เกี่ยวข้องอย่างสมดุล','ริเริ่มเป็นคนกำหนดตารางเวลาที่แน่นอน แทนที่จะรอฉันทามติเสมอไป']
+    },
+    idea: {
+      key:'idea', name:'Idea', nameTh:'สไตล์มุ่งความคิดสร้างสรรค์',
+      color:'#EF6C00', bg:'#FFF3E0',
+      trait:'กระตือรือร้น มองโลกในแง่ดี ชอบเริ่มลงมือทันทีด้วยไอเดียใหม่ๆ และยืดหยุ่นในการหาทางออก',
+      tips:['รักษาระดับขวัญกำลังใจของตัวเองและทีม','แบ่งแยกงานออกเป็นส่วนย่อยๆ เพื่อไม่ให้หลุดโฟกัส','กำหนดเวลาให้สั้นลงเพื่อสร้างวินัยในการทำงานให้เสร็จ']
+    },
+    control: {
+      key:'control', name:'Control', nameTh:'สไตล์มุ่งควบคุมและตัดสินใจ',
+      color:'#C62828', bg:'#FFEBEE',
+      trait:'ตัดสินใจเร็ว มุ่งผลลัพธ์ ชอบเป็นผู้นำและลงมือจัดการด้วยตัวเอง กล้ารับผิดชอบในสถานการณ์กดดัน',
+      tips:['ไม่ควรเร่งรีบตัดสินใจจนเกินไป','เห็นความสำคัญของความคิดเห็นของคนอื่นในทีม']
+    }
+  };
+  var STYLE_ORDER = ['structure','people','idea','control'];
+
+  var questions = [
+    {
+      s:"อาจารย์มอบหมายให้ทำโปรเจกต์วิดีโอกลุ่มสำหรับวิชาการผลิตสื่อ ส่งในอีก 2 สัปดาห์ แต่ให้โจทย์กว้างๆ ไม่มีรายละเอียด ขณะที่เพื่อนในกลุ่มก็มีงานวิชาอื่นค้างอยู่ และบางคนก็กังวลว่าจะทำไม่ทัน ข้อใดอธิบายความรู้สึกของคุณได้ดีที่สุด",
+      o:[
+        "ฉันอยากให้อาจารย์ให้รายละเอียดโจทย์และเกณฑ์การให้คะแนนที่ชัดเจนกว่านี้ก่อนเริ่มงาน",
+        "ฉันคิดว่าทุกคนในกลุ่มควรได้พูดคุยและโหวตเลือกแนวทางร่วมกันก่อนตัดสินใจ",
+        "\"เยี่ยมเลย\" ฉันรอโอกาสแบบนี้มานาน อยากลองไอเดียใหม่ๆ ทันที",
+        "ทุกคนมีงานยุ่งอยู่แล้ว ฉันจะอาสาเป็นหัวหน้ากลุ่มและวางแผนงานด้วยตัวเองเลย"
+      ]
+    },
+    {
+      s:"เพื่อนกลุ่มกำลังเลือกหัวข้อสารคดีสั้นเพื่อส่งประกวด บางคนอยากทำเรื่องสิ่งแวดล้อม บางคนอยากทำเรื่องชีวิตคนเมือง ทุกคนถกเถียงกันในแชทกลุ่ม ข้อใดอธิบายความรู้สึกของคุณได้ดีที่สุด",
+      o:[
+        "ไม่ว่าจะเลือกหัวข้อไหน เราต้องหาข้อมูลเปรียบเทียบให้รอบด้านก่อนตัดสินใจ",
+        "ทุกคนต้องเห็นด้วยร่วมกัน เราควรโหวตหาข้อสรุปที่ทุกคนพอใจ",
+        "ไม่จำเป็นต้องเลือกแค่เรื่องเดียว เราผสมสองไอเดียเข้าด้วยกันได้ น่าจะได้มุมที่น่าสนใจกว่าเดิม",
+        "เหลือเวลาไม่มากแล้วแต่ยังไม่มีข้อสรุป ฉันขอรับผิดชอบตัดสินใจเลือกหัวข้อเองเลยแล้วกัน"
+      ]
+    },
+    {
+      s:"วันเสาร์บ่าย เพื่อนในชมรมถ่ายภาพโทรมาชวนไปถ่ายงานอีเวนต์ของมหาวิทยาลัยแบบกะทันหัน ทั้งที่คุณตั้งใจจะตัดต่อวิดีโองานที่ค้างอยู่ให้เสร็จ คุณจะรู้สึกหรือเลือกทำอย่างไร",
+      o:[
+        "เรื่องนี้ทำให้กังวล เพราะฉันวางแผนช่วงบ่ายไว้หมดแล้ว",
+        "\"ไปด้วยกันเถอะ\" น่าจะดีถ้าได้ไปช่วยเพื่อนและได้เจอคนในชมรม",
+        "\"ท้าทายดี\" ฉันอาจได้มุมภาพใหม่ๆ มาใช้ในพอร์ตโฟลิโอด้วย ไปลองดู",
+        "\"ไม่มีปัญหา\" ฉันจะรีบตัดต่อให้เสร็จก่อน แล้วค่อยไปช่วยถ่ายงานทีหลัง"
+      ]
+    },
+    {
+      s:"คุณกำลังฝึกงานที่เอเจนซี่โฆษณา ลูกค้ารายใหญ่ขอให้ส่งพรีเซนต์แคมเปญเร็วกว่ากำหนดเดิม ขณะที่พี่เลี้ยงในทีมก็มีงานอื่นค้างอยู่ คุณจะทำอย่างไร",
+      o:[
+        "ฉันคงทำตามที่ลูกค้าขอไม่ได้หากยังไม่มีข้อมูลบรีฟที่ครบถ้วนพอ",
+        "ทุกคนในทีมก็ยุ่งอยู่แล้ว เราควรคุยกันก่อนว่าจะปรับกำหนดส่งงานใหม่อย่างไร",
+        "ลูกค้าต้องการเร็ว ฉันจะลองเสนอไอเดียที่สร้างสรรค์แต่ทำได้เร็วขึ้น",
+        "ฉันจะคุยกับพี่เลี้ยงตรงๆ กำหนดวันส่งงานใหม่ร่วมกัน และแบ่งงานให้ชัดเจน"
+      ]
+    },
+    {
+      s:"คุณกำลังเขียนบทความส่งอาจารย์ภายในคืนนี้ เพื่อนในคณะทักมาขอให้ช่วยอ่านทานบทพูดสำหรับพรีเซนต์พรุ่งนี้ ซึ่งใช้เวลาประมาณ 30 นาที คุณจะรู้สึกหรือเลือกทำอย่างไร",
+      o:[
+        "ฉันอยากดูรายละเอียดงานทั้งสองก่อน แล้วจึงวางแผนว่าจะจัดลำดับความสำคัญอย่างไร",
+        "ฉันจะถามเพื่อนในกลุ่มก่อนว่าควรช่วยเพื่อนหรือทำงานของตัวเองก่อนดี",
+        "ฉันคิดว่าน่าจะช่วยเพื่อนได้ก่อน แล้วค่อยกลับมาเร่งงานของตัวเองทีหลัง",
+        "ฉันจะจัดลำดับความสำคัญใหม่ทันที หาเวลาช่วยเพื่อนสั้นๆ แล้วกลับมาทำงานของตัวเองให้เสร็จตามเวลา"
+      ]
+    },
+    {
+      s:"อาจารย์ที่ปรึกษานัดประชุมด่วนเรื่องทุนการศึกษาในช่วงเวลาที่คุณตั้งใจจะทำสตอรีบอร์ดให้เสร็จ คุณจะทำอย่างไร",
+      o:[
+        "ฉันอยากทราบวัตถุประสงค์ของการประชุมก่อน จึงจะตัดสินใจว่าจะเข้าหรือไม่",
+        "ฉันจะถามเพื่อนในกลุ่มว่าทุกคนคิดอย่างไรกับเรื่องนี้",
+        "ฉันยินดีเข้าประชุม เพราะอาจได้ไอเดียหรือโอกาสใหม่ๆ ที่เป็นประโยชน์",
+        "ฉันจะประเมินความเร่งด่วนของทั้งสองเรื่อง แล้วเลือกสิ่งที่ส่งผลต่อเป้าหมายมากที่สุด"
+      ]
+    },
+    {
+      s:"ก่อนห้องสมุดปิด 15 นาที เพื่อนร่วมทีมโปรดักชันส่งข้อความว่าไฟล์งานตัดต่อเสียหาย ต้องทำใหม่ให้ทันส่งพรุ่งเช้า คุณจะทำอย่างไร",
+      o:[
+        "ฉันอยากรู้รายละเอียดของปัญหาให้ครบก่อนเริ่มลงมือแก้ไข",
+        "ฉันจะชวนทีมมาคุยกันเพื่อแบ่งงานและช่วยกันหาทางออก",
+        "ฉันรู้สึกตื่นเต้นกับความท้าทายนี้ และพร้อมเริ่มลงมือทันที",
+        "ฉันจะจัดลำดับงานใหม่ทันที แบ่งงานให้ทีม และโฟกัสส่วนที่สำคัญที่สุดก่อน"
+      ]
+    },
+    {
+      s:"ในแต่ละสัปดาห์คุณมีงานหลายชิ้นที่ต้องทำ แต่มีงานหนึ่ง (เช่น เขียนสคริปต์พอดแคสต์) ที่ไม่เคยถูกเริ่มต้นเสียที คุณมักจะทำอย่างไร",
+      o:[
+        "ฉันรู้สึกว่ายังไม่มีข้อมูลหรือไอเดียตั้งต้นที่เพียงพอ จึงยังไม่กล้าเริ่ม",
+        "ฉันอยากคุยกับเพื่อนในทีมก่อน เพื่อให้มั่นใจว่าแนวทางที่เลือกเหมาะสม",
+        "ฉันมักเลือกทำงานที่น่าสนใจกว่าก่อน แล้วค่อยกลับมาทำงานนี้",
+        "ฉันแบ่งงานออกเป็นขั้นตอนย่อยๆ และเริ่มจากส่วนที่ทำได้ทันที"
+      ]
+    },
+    {
+      s:"ชมรมของคุณได้รับมอบหมายให้จัดทำแคมเปญประชาสัมพันธ์งานของคณะ โดยมีเวลาเตรียมงานค่อนข้างกระชั้นชิด คุณจะเริ่มต้นอย่างไร",
+      o:[
+        "ฉันอยากวางแผนงานและกำหนดรายละเอียดให้ชัดเจนก่อนเริ่มลงมือ",
+        "ฉันอยากให้ทุกคนช่วยกันกำหนดแผนงาน เพื่อให้ทุกฝ่ายเห็นพ้องกัน",
+        "ฉันพร้อมเริ่มลงมือทันที และเชื่อว่าปัญหาสามารถแก้ไขระหว่างทางได้",
+        "ฉันจะกำหนดเป้าหมาย แบ่งหน้าที่ และติดตามความคืบหน้าเป็นระยะ เพื่อให้งานสำเร็จตามเวลา"
+      ]
+    },
+    {
+      s:"เมื่อสิ้นสุดวัน คุณพบว่ายังมีงานบางส่วน (เช่น คลิปที่ต้องตัดต่อ หรือรายงานที่ต้องเขียน) ที่ทำไม่เสร็จตามแผน คุณมักจะรู้สึกหรือทำอย่างไร",
+      o:[
+        "ฉันวิเคราะห์ว่าสาเหตุมาจากข้อมูลหรือการวางแผนที่ไม่ครบถ้วน",
+        "ฉันพูดคุยกับเพื่อนในทีมเพื่อหาแนวทางปรับปรุงการทำงานร่วมกัน",
+        "ฉันคิดว่าพรุ่งนี้คงทำได้ดีขึ้น และไม่กังวลมากนัก",
+        "ฉันทบทวนการใช้เวลา ปรับลำดับความสำคัญ และวางแผนใหม่สำหรับวันถัดไป"
+      ]
+    }
+  ];
+
+  var answers = {}; // qIndex -> styleKey
+  var container = document.getElementById('questionsContainer');
+
+  questions.forEach(function(q, qIndex){
+    var qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.id = 'q-' + qIndex;
+
+    var scenarioDiv = document.createElement('div');
+    scenarioDiv.className = 'scenario';
+    var numSpan = document.createElement('span');
+    numSpan.className = 'q-num';
+    numSpan.textContent = (qIndex + 1);
+    scenarioDiv.appendChild(numSpan);
+    var txtSpan = document.createElement('span');
+    txtSpan.className = 'txt';
+    txtSpan.textContent = q.s;
+    scenarioDiv.appendChild(txtSpan);
+    qDiv.appendChild(scenarioDiv);
+
+    q.o.forEach(function(optText, optIndex){
+      var styleKey = STYLE_ORDER[optIndex];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.textContent = optText;
+      btn.setAttribute('data-q', qIndex);
+      btn.setAttribute('data-style', styleKey);
+      btn.addEventListener('click', function(){
+        answers[qIndex] = styleKey;
+        var siblings = qDiv.querySelectorAll('.opt-btn');
+        for (var s = 0; s < siblings.length; s++) siblings[s].classList.remove('selected');
+        btn.classList.add('selected');
+        qDiv.classList.remove('missing');
+        updateProgress();
+      });
+      qDiv.appendChild(btn);
+    });
+
+    container.appendChild(qDiv);
+  });
+
+  var progressFill = document.getElementById('progressFill');
+  var progressText = document.getElementById('progressText');
+
+  function updateProgress(){
+    var n = Object.keys(answers).length;
+    progressFill.style.width = (n / questions.length * 100) + '%';
+    progressText.textContent = 'ตอบแล้ว ' + n + ' / ' + questions.length + ' ข้อ';
+  }
+
+  document.getElementById('submitBtn').addEventListener('click', function(){
+    var missing = [];
+    for (var i = 0; i < questions.length; i++) {
+      var qEl = document.getElementById('q-' + i);
+      if (typeof answers[i] === 'undefined') {
+        missing.push(i);
+        qEl.classList.add('missing');
+      } else {
+        qEl.classList.remove('missing');
+      }
+    }
+
+    if (missing.length > 0) {
+      document.getElementById('warnMsg').style.display = 'block';
+      document.getElementById('q-' + missing[0]).scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    document.getElementById('warnMsg').style.display = 'none';
+
+    var counts = { structure:0, people:0, idea:0, control:0 };
+    for (var i = 0; i < questions.length; i++) counts[answers[i]]++;
+
+    var maxCount = Math.max.apply(null, STYLE_ORDER.map(function(k){ return counts[k]; }));
+    var dominantKeys = STYLE_ORDER.filter(function(k){ return counts[k] === maxCount; });
+
+    var barsHtml = '';
+    STYLE_ORDER.forEach(function(key){
+      var st = STYLES[key];
+      var pct = (counts[key] / questions.length * 100);
+      barsHtml += '<div class="bar-row">' +
+        '<div class="bar-label"><span>' + st.name + ' (' + st.nameTh + ')</span><span>' + counts[key] + '/' + questions.length + '</span></div>' +
+        '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + st.color + ';"></div></div>' +
+        '</div>';
+    });
+    document.getElementById('barsContainer').innerHTML = barsHtml;
+
+    var dominantHtml = '';
+    dominantKeys.forEach(function(key){
+      var st = STYLES[key];
+      dominantHtml += '<div class="dominant-wrap" style="background:' + st.bg + ';border-left:4px solid ' + st.color + ';">' +
+        '<h3 style="color:' + st.color + ';">สไตล์เด่นของคุณ: ' + st.name + ' (' + st.nameTh + ')</h3>' +
+        '<p>' + st.trait + '</p>' +
+        '<p style="font-weight:600;margin-bottom:6px;">แนวทางพัฒนาการบริหารเวลาสำหรับสไตล์นี้:</p>' +
+        '<ul>' + st.tips.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+        '</div>';
+    });
+    document.getElementById('dominantContainer').innerHTML = dominantHtml;
+
+    var tieNoteEl = document.getElementById('tieNote');
+    if (dominantKeys.length > 1) {
+      tieNoteEl.style.display = 'block';
+      tieNoteEl.textContent = 'คะแนนของคุณมีมากกว่า 1 สไตล์ที่เท่ากันสูงสุด แสดงว่าคุณมีลักษณะผสมผสานระหว่างสไตล์เหล่านี้';
+    } else {
+      tieNoteEl.style.display = 'none';
+    }
+
+    document.getElementById('quizWrap').style.display = 'none';
+    document.querySelector('.progress-wrap').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', function(){
+    answers = {};
+    var allBtns = document.querySelectorAll('.opt-btn.selected');
+    for (var i = 0; i < allBtns.length; i++) allBtns[i].classList.remove('selected');
+    document.getElementById('quizWrap').style.display = 'block';
+    document.querySelector('.progress-wrap').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    updateProgress();
+    window.scrollTo(0, 0);
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
