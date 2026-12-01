@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบประเมินตนเองด้านการขายเชิงที่ปรึกษา | The Bridge</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Sarabun','TH Sarabun New',sans-serif; background:#f3f5f8; color:#1f2937; line-height:1.6; padding:16px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  header { background:linear-gradient(135deg,#1b4d3e,#2e7d5b); color:#fff; padding:28px 20px; border-radius:16px; text-align:center; margin-bottom:20px; }
+  header h1 { font-size:1.4rem; margin-bottom:6px; }
+  header p { font-size:0.95rem; opacity:.92; }
+  .card { background:#fff; border-radius:14px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size:1.05rem; color:#1b4d3e; margin-bottom:8px; }
+  .intro p { font-size:.95rem; margin-bottom:8px; }
+  .scale-legend { display:flex; justify-content:space-between; gap:6px; font-size:.78rem; color:#555; margin-top:8px; }
+  .scale-legend span { flex:1; text-align:center; }
+  .progress-wrap { background:#e5e9f0; border-radius:8px; height:8px; margin-top:14px; overflow:hidden; }
+  .progress-bar { background:#2e7d5b; height:100%; width:0%; transition:width .25s; }
+  .progress-label { font-size:.85rem; color:#555; margin-top:6px; text-align:right; }
+  .section-title { background:#1b4d3e; color:#fff; border-radius:10px; padding:10px 14px; margin:18px 0 10px; font-weight:700; font-size:1rem; display:flex; justify-content:space-between; gap:8px; }
+  .section-title small { font-weight:400; opacity:.85; white-space:nowrap; }
+  .question { border:1px solid #e5e9f0; border-radius:12px; padding:14px; margin-bottom:12px; transition:border-color .2s, box-shadow .2s; background:#fff; }
+  .question.missing { border-color:#e05252; box-shadow:0 0 0 2px rgba(224,82,82,.15); }
+  .q-head { display:flex; gap:10px; margin-bottom:6px; }
+  .q-num { background:#2e7d5b; color:#fff; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.82rem; flex-shrink:0; margin-top:2px; }
+  .q-title { font-weight:700; font-size:.98rem; color:#1b4d3e; }
+  .q-title em { font-style:normal; font-weight:400; font-size:.8rem; color:#777; margin-left:4px; }
+  .q-text { font-size:.93rem; margin:2px 0 10px 36px; color:#333; }
+  .rate-row { display:flex; gap:6px; margin-left:36px; }
+  .opt-btn { flex:1; background:#f8f9fb; border:1.5px solid #e2e6ec; border-radius:10px; padding:10px 0; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer; color:#1f2937; transition:all .15s; }
+  .opt-btn:hover { background:#eef6f1; }
+  .opt-btn.selected { background:#2e7d5b; border-color:#2e7d5b; color:#fff; }
+  .rate-ends { display:flex; justify-content:space-between; margin:4px 0 0 36px; font-size:.72rem; color:#888; }
+  #submitBtn { width:100%; background:#2e7d5b; color:#fff; border:none; border-radius:12px; padding:14px; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; margin-top:8px; }
+  #submitBtn:hover { background:#1b4d3e; }
+  #warnMsg { display:none; background:#fdecec; color:#a33; border:1px solid #f0bcbc; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:.9rem; text-align:center; }
+  #results { display:none; }
+  .score-box { text-align:center; padding:10px 0 16px; }
+  .score-box .big { font-size:2.8rem; font-weight:700; color:#1b4d3e; line-height:1.2; }
+  .score-box .sub { color:#666; font-size:.9rem; }
+  .level-badge { display:inline-block; margin-top:10px; padding:6px 18px; border-radius:20px; color:#fff; font-weight:700; }
+  .level-desc { margin-top:10px; font-size:.95rem; color:#333; }
+  .watch-box { margin-top:14px; text-align:left; background:#fff4f2; border-left:4px solid #d9534f; border-radius:8px; padding:10px 14px; font-size:.9rem; }
+  .watch-box b { color:#a33; }
+  .tag { display:inline-block; font-size:.72rem; font-weight:700; padding:1px 9px; border-radius:12px; color:#fff; margin-left:6px; vertical-align:middle; }
+  .tag.hi { background:#1e7a46; } .tag.mid { background:#c98a10; } .tag.lo { background:#c0392b; }
+  .bar-interp { font-size:.85rem; color:#555; margin-top:4px; }
+  .good-item { border-left:4px solid #2e7d5b; background:#eef8f2; border-radius:8px; padding:10px 14px; margin-bottom:10px; font-size:.92rem; }
+  .good-item b { color:#1b4d3e; }
+  .insight-item { border-left:4px solid #3a6fb0; background:#eef4fc; border-radius:8px; padding:10px 14px; margin-bottom:10px; font-size:.92rem; }
+  .insight-item b { color:#274f80; }
+  .steps { padding-left:22px; font-size:.93rem; }
+  .steps li { margin-bottom:8px; }
+  .bar-item { margin-bottom:12px; }
+  .bar-label { display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:3px; }
+  .bar-track { background:#e5e9f0; border-radius:8px; height:12px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:8px; background:#2e7d5b; }
+  .dev-item { border-left:4px solid #e0a030; background:#fff8ea; border-radius:8px; padding:10px 14px; margin-bottom:10px; font-size:.92rem; }
+  .dev-item b { color:#8a5a00; }
+  .disclaimer { font-size:.8rem; color:#777; margin-top:10px; line-height:1.5; }
+  #retryBtn { width:100%; background:#fff; color:#2e7d5b; border:2px solid #2e7d5b; border-radius:12px; padding:12px; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; }
+  footer { text-align:center; font-size:.8rem; color:#888; padding:18px 0; }
+  @media (max-width:480px){ header h1{font-size:1.2rem;} .score-box .big{font-size:2.3rem;} .q-text, .rate-row, .rate-ends{ margin-left:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>แบบประเมินตนเองด้านการขายเชิงที่ปรึกษา</h1>
+    <p>Consultative Selling Self-Assessment</p>
+  </header>
+
+  <div class="card intro">
+    <h2>วิธีประเมิน</h2>
+    <p>อ่านข้อความแต่ละข้อ แล้วเลือกระดับที่ตรงกับพฤติกรรมการขายจริงของคุณมากที่สุด ครบทั้ง 20 ข้อ (คะแนนรวมเต็ม 100 โดยแต่ละข้อมีน้ำหนักคะแนนไม่เท่ากัน)</p>
+    <div class="scale-legend"><span>1<br>แทบไม่ได้ทำ</span><span>2<br>ทำน้อย</span><span>3<br>ทำบ้าง</span><span>4<br>ทำบ่อย</span><span>5<br>ทำเป็นประจำ</span></div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">ตอบแล้ว 0 / 20 ข้อ</div>
+  </div>
+
+  <div id="warnMsg">กรุณาตอบให้ครบทุกข้อก่อนดูผล (ข้อที่ยังไม่ได้ตอบจะมีกรอบสีแดง)</div>
+
+  <div id="quizForm"></div>
+
+  <div id="results">
+    <div class="card">
+      <div class="score-box">
+        <div class="sub">คะแนนรวมของคุณ</div>
+        <div class="big" id="totalScore">0 / 100</div>
+        <span class="level-badge" id="levelBadge"></span>
+        <div class="level-desc" id="levelDesc"></div>
+        <div class="watch-box" id="watchBox"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>จุดแข็งของคุณ</h2>
+      <div id="strengthContainer"></div>
+    </div>
+    <div class="card">
+      <h2>ผลแยกตามหมวด</h2>
+      <div id="barsContainer"></div>
+    </div>
+    <div class="card">
+      <h2>หมวดที่ควรพัฒนาก่อน</h2>
+      <div id="devContainer"></div>
+    </div>
+    <div class="card" id="insightCard">
+      <h2>ข้อสังเกตจากคำตอบของคุณ</h2>
+      <div id="insightContainer"></div>
+    </div>
+    <div class="card">
+      <h2>แนวทางพัฒนาต่อ</h2>
+      <ol class="steps" id="stepsList"></ol>
+      <div class="disclaimer">* ข้อความประเมินแต่ละข้อ (ขยายความจากหัวข้อเกณฑ์และเนื้อหาในสไลด์ Selling Techniques) ข้อเพิ่มเติม 5 ข้อ (การเตรียมตัวก่อนการขาย, การสร้างความสัมพันธ์และปรับสไตล์การสื่อสาร, แรงจูงใจและข้อกังวลของลูกค้า, ขายคุณค่า ไม่เน้นลดราคา และการทำงานข้ามหน่วยงาน) การแปลงระดับ 1–5 เป็นคะแนนตามน้ำหนักของแต่ละหัวข้อ (รวม 125 คะแนน แล้วปรับเป็นเต็ม 100) เกณฑ์การแปลผลคะแนนรวม คำแปลผลรายหมวด ข้อสังเกต และแนวทางพัฒนา จัดทำเพิ่มเติมโดยทีมงาน ไม่ได้มาจากเอกสารต้นฉบับโดยตรง</div>
+    </div>
+    <button id="retryBtn">ทำแบบประเมินอีกครั้ง</button>
+  </div>
+
+  <footer>The Bridge Co., Ltd. · Consultative Selling Self-Assessment</footer>
+</div>
+
+<script>
+  var sections = [
+    { name:'การเตรียมตัวก่อนการขาย', tip:'เตรียมบุคลิกภาพ (Grooming) ความรู้เรื่องผลิตภัณฑ์ และศึกษาข้อมูลลูกค้าพร้อมคาดเดาคำถามที่ลูกค้าอาจถามก่อนพบทุกครั้ง' },
+    { name:'การเปิดใจ', tip:'ยิ้มทักทาย แนะนำชื่อและตำแหน่ง ขออนุญาตเรียกชื่อลูกค้า เรียนรู้ทัศนคติและน้ำเสียงของลูกค้า แล้วปรับสไตล์การสื่อสารให้เข้ากัน' },
+    { name:'การค้นหาความต้องการ', tip:'ฝึกถามเป็นลำดับ (สถานการณ์ปัจจุบัน → ความต้องการ → ปัญหาหรืออุปสรรค → สิ่งที่จะได้รับ) ฟังให้มากกว่าพูด และหาแรงจูงใจที่แท้จริงของลูกค้า' },
+    { name:'การนำเสนอ', tip:'หาความต้องการก่อนนำเสนอทุกครั้ง เน้นขายประโยชน์ (Benefits) ใช้หลักฐานหรือตัวอย่างลูกค้ารายอื่น และสร้างการมีส่วนร่วม' },
+    { name:'Up/Cross Sales', tip:'สอบถามความต้องการก่อน แล้วเสนอสินค้าที่เกี่ยวข้องกัน โดยยังเน้นขายคุณประโยชน์เป็นหลัก' },
+    { name:'ปิดการขาย', tip:'ฝึกเทคนิค CIC เมื่อลูกค้าโต้แย้ง และฝึกเทคนิคปิดการขาย เช่น ให้ 2 ทางเลือก เสนอข้อแลกเปลี่ยน หรือเปรียบเทียบข้อดีข้อเสีย' },
+    { name:'นำเสนอบริการหลังการขาย', tip:'แนะนำบริการหลังการขายและช่องทางติดต่อให้ลูกค้าทุกครั้ง' },
+    { name:'การสิ้นสุดการขาย', tip:'สรุปรายการสินค้า แนะนำวิธีใช้และข้อควรระวัง กล่าวขอบคุณ และยกมือไหว้' },
+    { name:'การทำงานข้ามหน่วยงาน', tip:'แจ้งฝ่ายที่เกี่ยวข้อง (การตลาด บริการลูกค้า ส่งมอบ การเงิน ฯลฯ) ตั้งแต่ต้น ขอความร่วมมืออย่างเป็นมิตร และขอบคุณทีมเมื่อการขายสำเร็จ' }
+  ];
+
+  var items = [
+    { s:0, title:'การเตรียมตัวก่อนการขาย', max:5,
+      text:'ก่อนพบลูกค้า ฉันเตรียมตัวเสมอ ทั้งบุคลิกภาพและการแต่งกาย ความรู้เรื่องผลิตภัณฑ์ การศึกษาข้อมูลลูกค้า และการคาดเดาคำถามที่ลูกค้าอาจถาม' },
+    { s:1, title:'ความประทับใจครั้งแรก', max:5,
+      text:'ฉันสร้างความประทับใจแรกพบ ด้วยบุคลิกภาพและการแต่งกายที่ดี ยิ้มทักทายเป็นมิตร แนะนำชื่อพร้อมตำแหน่ง และขออนุญาตเรียกชื่อลูกค้า' },
+    { s:1, title:'สร้างความสัมพันธ์และปรับสไตล์การสื่อสาร', max:5,
+      text:'ฉันสังเกตทัศนคติ น้ำเสียง และภาษากายของลูกค้า ปรับสไตล์การสื่อสารให้เข้ากับลูกค้า เรียกชื่อลูกค้าบ่อยๆ และชื่นชมด้วยความจริงใจ เพื่อให้ลูกค้าสบายใจ' },
+    { s:2, title:'ปริมาณคำถาม', max:10,
+      text:'ฉันถามคำถามลูกค้าอย่างเพียงพอ (ถามประมาณครึ่งหนึ่งของเวลาสนทนา) เพื่อเข้าใจสถานการณ์และความต้องการ ก่อนเริ่มนำเสนอ' },
+    { s:2, title:'ตั้งใจฟัง', max:15,
+      text:'ฉันตั้งใจฟังลูกค้าอย่างแท้จริง ไม่ขัดจังหวะ ไม่ด่วนตัดสินโดยยึดประสบการณ์ของตัวเอง และสะท้อนให้ลูกค้ารู้ว่าฉันเข้าใจ' },
+    { s:2, title:'เสนอบริการตรงความต้องการ', max:10,
+      text:'ฉันหาความต้องการของลูกค้าก่อนทุกครั้ง แล้วจึงเสนอสินค้า/บริการที่ตรงกับความต้องการนั้น' },
+    { s:2, title:'ถามเป็นระบบ', max:5,
+      text:'ฉันถามเป็นลำดับ ตั้งแต่สถานการณ์ปัจจุบัน ความต้องการ ปัญหาหรืออุปสรรค ไปจนถึงสิ่งที่ลูกค้าจะได้รับ' },
+    { s:2, title:'เข้าใจแรงจูงใจและข้อกังวลของลูกค้า', max:5,
+      text:'ฉันทำความเข้าใจแรงจูงใจในการซื้อของลูกค้า (เช่น ความสัมพันธ์ การแก้ปัญหา บริการ ความต้องการเปลี่ยนแปลง ราคา ความเข้าใจ) และสาเหตุที่ลูกค้าลังเล เช่น กังวลเรื่องคุณภาพหรือกลัวได้ข้อมูลผิดพลาด' },
+    { s:3, title:'ขายประโยชน์', max:5,
+      text:'ฉันนำเสนอประโยชน์ (Benefits) ที่ลูกค้าจะได้รับ ไม่ใช่แค่บอกคุณลักษณะ (Features) ของสินค้า' },
+    { s:3, title:'พูดคำว่า "วันนี้"', max:5,
+      text:'ฉันพูดคำว่า "วันนี้" อย่างเหมาะสมและบ่อยพอ เพื่อให้ลูกค้าเห็นประโยชน์ที่ได้รับตั้งแต่วันนี้' },
+    { s:3, title:'การมีส่วนร่วม', max:10,
+      text:'ฉันสร้างการมีส่วนร่วมให้ลูกค้าระหว่างนำเสนอ เช่น ถามความเห็น ให้ลองใช้ หรือให้ร่วมตอบคำถาม' },
+    { s:3, title:'อุปกรณ์ โบรชัวร์ สื่อ', max:5,
+      text:'ฉันใช้โบรชัวร์ สื่อ ข้อมูล หลักฐาน หรือตัวอย่างลูกค้ารายอื่น สนับสนุนการนำเสนอให้น่าเชื่อถือ' },
+    { s:3, title:'พยายามแก้ปัญหาให้ลูกค้า', max:5,
+      text:'ฉันเน้นแก้ปัญหาให้ลูกค้า และนำเสนอคุณประโยชน์เป็นหลัก มากกว่าเน้นแค่ให้ได้ยอดขาย' },
+    { s:4, title:'Up/Cross Sales', max:5,
+      text:'ฉันมองหาโอกาส Up-selling/Cross-selling โดยสอบถามความต้องการก่อน แล้วเสนอสินค้าที่เกี่ยวข้อง (ไม่เกิน 3 แบบ) พร้อมเน้นประโยชน์' },
+    { s:5, title:'การตอบข้อโต้แย้ง', max:5,
+      text:'เมื่อลูกค้าปฏิเสธหรือโต้แย้ง ฉันแสดงความเข้าใจ แยกปัญหาทั้งหมดออกมา และอ้างอิงลูกค้ารายอื่นที่เคยมีปัญหาเหมือนกัน (เทคนิค CIC)' },
+    { s:5, title:'ใช้เทคนิคปิดการขาย', max:5,
+      text:'ฉันใช้เทคนิคปิดการขาย เช่น คำถามปลายเปิด/เงียบรอคำตอบ ให้ 2 ทางเลือก เสนอข้อแลกเปลี่ยน เปรียบเทียบข้อดีข้อเสีย หรือทักทายเหมือนลูกค้าตัดสินใจซื้อแล้ว' },
+    { s:5, title:'ขายคุณค่า ไม่เน้นลดราคา', max:5,
+      text:'ฉันไม่ใช้ส่วนลดหรือการเสนอสินค้าราคาถูกเป็นเครื่องมือหลักในการขาย แต่เน้นสร้างคุณค่าให้ลูกค้า และหากต้องเจรจา ฉันเสนอข้อแลกเปลี่ยนที่มีมูลค่าพอๆ กัน' },
+    { s:6, title:'นำเสนอบริการหลังการขาย', max:5,
+      text:'ฉันนำเสนอบริการหลังการขายและแนะนำช่องทางติดต่อให้ลูกค้าทุกครั้งหลังตกลงซื้อ' },
+    { s:7, title:'การสิ้นสุดการขาย', max:5,
+      text:'ฉันจบการขายอย่างมืออาชีพ โดยสาธิตวิธีใช้ สรุปรายการสินค้า แนะนำข้อควรระวัง กล่าวขอบคุณ และยกมือไหว้' },
+    { s:8, title:'การทำงานร่วมกันข้ามหน่วยงาน', max:5,
+      text:'ฉันเชื่อว่าความสำเร็จของการขายต้องอาศัยทุกแผนกช่วยกัน จึงประสานงานกับฝ่ายอื่น (เช่น การตลาด บริการลูกค้า ส่งมอบ การเงิน) อย่างใกล้ชิด และขอความร่วมมืออย่างเป็นมิตรเพื่อให้ลูกค้าได้รับสิ่งที่สัญญาไว้' }
+  ];
+
+  var levels = [
+    { min:85, name:'ยอดเยี่ยม', color:'#1e7a46',
+      desc:'คุณใช้กระบวนการขายเชิงที่ปรึกษาได้ครบถ้วนและสม่ำเสมอ ลูกค้ามักรู้สึกว่าคุณเข้าใจและช่วยแก้ปัญหาให้ ไม่ใช่แค่ขายของ',
+      watch:'ระวังความมั่นใจมากเกินไปจนลดการถามและการฟัง และอย่าปล่อยให้บางขั้นตอน (เช่น การปิดท้ายหรือบริการหลังการขาย) หลุดไปโดยไม่รู้ตัว',
+      steps:['เป็นพี่เลี้ยงหรือแบ่งปันเทคนิคที่ได้ผลให้เพื่อนร่วมทีม','บันทึกเคสที่ปิดการขายได้โดยไม่ลดราคา เพื่อใช้เป็นตัวอย่างในทีม','ท้าทายตัวเองกับลูกค้าที่ซับซ้อนขึ้น และขอ feedback จากลูกค้าหรือเพื่อนร่วมงานเป็นระยะ'] },
+    { min:70, name:'ดี', color:'#2e7d5b',
+      desc:'คุณทำได้ดีในหลายขั้นตอนและมีพื้นฐานการขายเชิงที่ปรึกษาที่แข็งแรง แต่ยังมีบางหมวดที่ทำไม่สม่ำเสมอ',
+      watch:'ความไม่สม่ำเสมอ เช่น ข้ามขั้นตอนการถามหรือการปิดท้ายเมื่อรีบ หรือเมื่อลูกค้าดูสนใจอยู่แล้ว',
+      steps:['เลือก 1–2 หมวดที่คะแนนต่ำสุดเป็นเป้าหมายพัฒนาใน 30 วัน','ใช้ขั้นตอนการขาย 7 ขั้นตอนเป็น checklist ก่อนและหลังพบลูกค้าทุกครั้ง','ขอให้หัวหน้าหรือเพื่อนร่วมงานสังเกตการขายจริง แล้วให้ feedback'] },
+    { min:55, name:'ปานกลาง', color:'#c98a10',
+      desc:'คุณมีพื้นฐานการขายที่ใช้ได้ แต่หลายขั้นตอนยังทำไม่สม่ำเสมอ ผลลัพธ์จึงขึ้นลงตามสถานการณ์และลูกค้าแต่ละราย',
+      watch:'การเริ่มนำเสนอเร็วเกินไป การพึ่งพาส่วนลด และการข้ามขั้นตอนการถามและการฟัง',
+      steps:['เริ่มจากหมวดการค้นหาความต้องการ: ฝึกถามเป็นลำดับและฟังให้มากกว่าพูด (แนวทางสไลด์: ถามประมาณ 50% / ฟัง 30–40% / นำเสนอ 10–20%)','เตรียมข้อมูลลูกค้าและคำถามไว้ล่วงหน้าก่อนพบทุกครั้ง','ฝึก Role Play เทคนิคเคลียร์ข้อโต้แย้ง (CIC) และเทคนิคปิดการขายกับเพื่อนร่วมงานสัปดาห์ละครั้ง'] },
+    { min:40, name:'ควรพัฒนา', color:'#d9702a',
+      desc:'การขายของคุณยังเน้นการนำเสนอมากกว่าการถามและการฟัง ลูกค้าอาจรู้สึกว่าถูกขายของมากกว่าได้รับคำปรึกษา',
+      watch:'การพูดมาก การนำเสนอก่อนเข้าใจลูกค้า และการใช้ราคาหรือส่วนลดเป็นจุดขายหลัก',
+      steps:['ทบทวนกระบวนการขาย 7 ขั้นตอนให้จำลำดับได้','ฝึกถามเป็นระบบ (สถานการณ์ปัจจุบัน → ความต้องการ → อุปสรรค → สิ่งที่จะได้รับ) ในทุกการสนทนากับลูกค้า','ฝึกเปลี่ยน "คุณลักษณะ" ของสินค้าเป็น "ประโยชน์ที่ลูกค้าจะได้รับ" อย่างน้อย 3 รายการ','ขอคำแนะนำจากพี่เลี้ยงหรือผู้ขายที่ทำยอดได้ดี'] },
+    { min:0, name:'ควรเร่งพัฒนา', color:'#c0392b',
+      desc:'คุณยังใช้ทักษะการขายเชิงที่ปรึกษาน้อย ซึ่งเป็นโอกาสพัฒนาที่ใหญ่ เพราะการปรับพฤติกรรมพื้นฐานเพียงไม่กี่อย่างก็เห็นผลได้เร็ว',
+      watch:'การข้ามการถามและการฟัง การไม่เตรียมตัวก่อนพบลูกค้า และการปิดการขายโดยที่ลูกค้ายังไม่มั่นใจ',
+      steps:['เริ่มจากพื้นฐาน 3 อย่าง: เตรียมตัวก่อนพบลูกค้า ยิ้มทักทายและเรียกชื่อลูกค้า และถามอย่างน้อย 5 คำถามก่อนนำเสนอ','เข้าร่วมการฝึกอบรมหรือ Role Play และสังเกตการขายของผู้ที่ทำได้ดี','ตั้งเป้าพัฒนาทีละหมวด และทำแบบประเมินซ้ำทุก 1 เดือน'] }
+  ];
+
+  var secInterp = [
+    { hi:'คุณเตรียมตัวก่อนพบลูกค้าได้ดี จึงเริ่มต้นการขายอย่างมั่นใจและน่าเชื่อถือ',
+      mid:'คุณเตรียมตัวได้บ้าง แต่บางครั้งยังขาดการศึกษาข้อมูลลูกค้าหรือการคาดเดาคำถามล่วงหน้า',
+      lo:'คุณมักพบลูกค้าโดยเตรียมตัวไม่เพียงพอ เสี่ยงต่อการตอบคำถามไม่ได้และเสียความน่าเชื่อถือ' },
+    { hi:'คุณสร้างความประทับใจและความสัมพันธ์ได้ดี ลูกค้ามักรู้สึกสบายใจและเปิดใจพูดคุย',
+      mid:'คุณเปิดใจลูกค้าได้ในระดับหนึ่ง ลองเพิ่มการเรียกชื่อลูกค้า การชื่นชมอย่างจริงใจ และการปรับสไตล์การสื่อสารให้เข้ากับลูกค้า',
+      lo:'การเปิดใจลูกค้ายังเป็นจุดอ่อน ลูกค้าอาจยังไม่สบายใจที่จะให้ข้อมูล ซึ่งกระทบทุกขั้นตอนถัดไป' },
+    { hi:'คุณถามและฟังลูกค้าได้ดี จึงเข้าใจความต้องการและเสนอสิ่งที่ตรงใจได้ ซึ่งเป็นหัวใจของการขายเชิงที่ปรึกษา',
+      mid:'คุณค้นหาความต้องการได้พอสมควร แต่ยังอาจพูดมากกว่าฟัง หรือถามไม่เป็นลำดับ',
+      lo:'คุณยังเริ่มนำเสนอเร็วเกินไปก่อนเข้าใจลูกค้า ควรฝึกถามและฟังให้มากขึ้น เพราะเป็นหมวดที่มีน้ำหนักคะแนนสูงสุด' },
+    { hi:'คุณนำเสนอได้น่าสนใจ เน้นประโยชน์ มีหลักฐานสนับสนุน และให้ลูกค้ามีส่วนร่วม',
+      mid:'การนำเสนอใช้ได้ แต่อาจยังเน้นคุณลักษณะสินค้ามากกว่าประโยชน์ หรือยังสร้างการมีส่วนร่วมให้ลูกค้าไม่เพียงพอ',
+      lo:'การนำเสนอยังไม่ดึงดูดลูกค้า ควรฝึกเปลี่ยนจากบอกคุณลักษณะเป็นเล่าประโยชน์ ใช้สื่อและหลักฐาน และชวนลูกค้าร่วมคิด' },
+    { hi:'คุณมองเห็นโอกาสขายเพิ่มและเสนอสินค้าที่เกี่ยวข้องได้อย่างเหมาะสม',
+      mid:'คุณขายเพิ่มได้บ้าง ลองเตรียมสินค้าที่เกี่ยวข้องไว้ล่วงหน้า และเสนอหลังจากเข้าใจความต้องการแล้ว',
+      lo:'คุณยังพลาดโอกาส Up/Cross-selling หลายครั้ง ทั้งที่เป็นโอกาสเพิ่มยอดขายโดยไม่ต้องหาลูกค้าใหม่' },
+    { hi:'คุณรับมือข้อโต้แย้งและปิดการขายได้อย่างมั่นใจ โดยไม่ต้องพึ่งการลดราคา',
+      mid:'คุณปิดการขายได้เป็นบางครั้ง ควรฝึกเทคนิค CIC และเทคนิคปิดการขายให้หลากหลายขึ้น และระวังการใช้ส่วนลดเป็นทางออก',
+      lo:'การปิดการขายยังเป็นจุดอ่อน ลูกค้าอาจสนใจแต่ไม่ตัดสินใจ หรือคุณอาจพึ่งส่วนลดมากเกินไป' },
+    { hi:'คุณใส่ใจบริการหลังการขาย และทำให้ลูกค้ารู้ช่องทางติดต่อ ช่วยสร้างความสัมพันธ์ระยะยาว',
+      mid:'คุณแนะนำบริการหลังการขายได้เป็นบางครั้ง ลองทำให้เป็นขั้นตอนประจำของทุกการขาย',
+      lo:'ลูกค้ายังไม่ค่อยได้รับข้อมูลบริการหลังการขาย เสี่ยงต่อการเสียโอกาสซื้อซ้ำ' },
+    { hi:'คุณปิดท้ายการขายอย่างมืออาชีพ และทิ้งความประทับใจสุดท้ายที่ดี',
+      mid:'คุณปิดท้ายได้ดีในบางครั้ง ลองทำให้ครบทุกขั้น ตั้งแต่สรุปรายการ แนะนำข้อควรระวัง กล่าวขอบคุณ ไปจนถึงยกมือไหว้',
+      lo:'การปิดท้ายยังไม่ครบ ควรใช้ checklist: สาธิตวิธีใช้ สรุปรายการ ข้อควรระวัง ขอบคุณ และยกมือไหว้' },
+    { hi:'คุณทำงานร่วมกับแผนกอื่นได้ดี ลูกค้าจึงได้รับสิ่งที่สัญญาไว้อย่างครบถ้วน',
+      mid:'คุณประสานงานข้ามแผนกได้บ้าง ลองแจ้งทีมที่เกี่ยวข้องตั้งแต่ต้น และขอบคุณเมื่อได้รับความช่วยเหลือ',
+      lo:'การประสานงานข้ามหน่วยงานยังน้อย ความสำเร็จของการขายต้องอาศัยทุกแผนก ควรสร้างความสัมพันธ์และแจ้งข้อมูลให้ทีมที่เกี่ยวข้องล่วงหน้า' }
+  ];
+
+  var answers = {};
+  var form = document.getElementById('quizForm');
+  var lastSection = -1;
+  var html = '';
+  items.forEach(function(it, i){
+    if (it.s !== lastSection) {
+      var secCount = 0;
+      items.forEach(function(x){ if (x.s === it.s) secCount++; });
+      html += '<div class="section-title"><span>' + sections[it.s].name + '</span><small>' + secCount + ' ข้อ</small></div>';
+      lastSection = it.s;
+    }
+    html += '<div class="question" id="q-' + i + '">' +
+      '<div class="q-head"><span class="q-num">' + (i+1) + '</span><span class="q-title">' + it.title + '</span></div>' +
+      '<div class="q-text">' + it.text + '</div>' +
+      '<div class="rate-row">' +
+      [1,2,3,4,5].map(function(v){ return '<button type="button" class="opt-btn" data-q="' + i + '" data-v="' + v + '">' + v + '</button>'; }).join('') +
+      '</div><div class="rate-ends"><span>แทบไม่ได้ทำ</span><span>ทำเป็นประจำ</span></div></div>';
+  });
+  html += '<button type="button" id="submitBtn">ดูผลการประเมิน</button>';
+  form.innerHTML = html;
+
+  function updateProgress(){
+    var c = Object.keys(answers).length;
+    document.getElementById('progressBar').style.width = (c / items.length * 100) + '%';
+    document.getElementById('progressLabel').textContent = 'ตอบแล้ว ' + c + ' / ' + items.length + ' ข้อ';
+  }
+
+  document.querySelectorAll('.opt-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var q = btn.getAttribute('data-q');
+      answers[q] = parseInt(btn.getAttribute('data-v'), 10);
+      document.querySelectorAll('.opt-btn[data-q="' + q + '"]').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      document.getElementById('q-' + q).classList.remove('missing');
+      updateProgress();
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', function(){
+    var missing = [];
+    for (var i = 0; i < items.length; i++) { if (!answers[i]) missing.push(i); }
+    if (missing.length) {
+      document.getElementById('warnMsg').style.display = 'block';
+      missing.forEach(function(i){ document.getElementById('q-' + i).classList.add('missing'); });
+      document.getElementById('q-' + missing[0]).scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    document.getElementById('warnMsg').style.display = 'none';
+
+    var secScore = sections.map(function(){ return 0; });
+    var secMax = sections.map(function(){ return 0; });
+    var total = 0;
+    items.forEach(function(it, i){
+      var pts = it.max * answers[i] / 5;
+      secScore[it.s] += pts;
+      secMax[it.s] += it.max;
+      total += pts;
+    });
+
+    var rawMax = 0;
+    items.forEach(function(it){ rawMax += it.max; });
+    total = Math.round(total * 100 / rawMax);
+
+    var level = levels.filter(function(l){ return total >= l.min; })[0];
+    document.getElementById('totalScore').textContent = total + ' / 100';
+    var badge = document.getElementById('levelBadge');
+    badge.textContent = level.name;
+    badge.style.background = level.color;
+    document.getElementById('levelDesc').textContent = level.desc;
+    document.getElementById('watchBox').innerHTML = '<b>สิ่งที่ควรระวัง:</b> ' + level.watch;
+
+    var secPct = sections.map(function(s, k){ return secScore[k] / secMax[k]; });
+    function tier(p){ return p >= 0.8 ? 'hi' : (p >= 0.6 ? 'mid' : 'lo'); }
+    var tierLabel = { hi:'จุดแข็ง', mid:'พอใช้', lo:'ควรพัฒนา' };
+
+    var bars = '';
+    sections.forEach(function(s, k){
+      var pct = Math.round(secPct[k] * 100);
+      var t = tier(secPct[k]);
+      bars += '<div class="bar-item"><div class="bar-label"><span>' + s.name + '<span class="tag ' + t + '">' + tierLabel[t] + '</span></span><span>' + pct + '%</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="bar-interp">' + secInterp[k][t] + '</div></div>';
+    });
+    document.getElementById('barsContainer').innerHTML = bars;
+
+    var order = sections.map(function(s, k){ return { k:k, pct:secPct[k] }; });
+    var low = order.slice().sort(function(a, b){ return a.pct - b.pct || a.k - b.k; });
+    var high = order.slice().sort(function(a, b){ return b.pct - a.pct || a.k - b.k; });
+
+    var good = '';
+    high.filter(function(o){ return o.pct >= 0.8; }).slice(0, 2).forEach(function(o){
+      good += '<div class="good-item"><b>' + sections[o.k].name + '</b> (' + Math.round(o.pct * 100) + '%)<br>' + secInterp[o.k][tier(o.pct)] + '</div>';
+    });
+    if (!good) good = '<div class="good-item">ยังไม่มีหมวดที่เด่นชัด (ทุกหมวดต่ำกว่า 80%) ไม่ต้องกังวล ให้เริ่มพัฒนาทีละหมวดตามแนวทางด้านล่าง แล้วทำแบบประเมินซ้ำเพื่อดูความก้าวหน้า</div>';
+    document.getElementById('strengthContainer').innerHTML = good;
+
+    var dev = '';
+    low.filter(function(o){ return o.pct < 0.8; }).slice(0, 2).forEach(function(o){
+      dev += '<div class="dev-item"><b>' + sections[o.k].name + '</b> (' + Math.round(o.pct * 100) + '%)<br>' + sections[o.k].tip + '</div>';
+    });
+    if (!dev) dev = '<div class="good-item">ทุกหมวดได้คะแนนตั้งแต่ 80% ขึ้นไป ไม่มีหมวดที่ต้องเร่งพัฒนา ให้รักษามาตรฐานนี้ไว้อย่างสม่ำเสมอ</div>';
+    document.getElementById('devContainer').innerHTML = dev;
+
+    function rating(title){
+      for (var i = 0; i < items.length; i++) { if (items[i].title === title) return answers[i]; }
+      return 5;
+    }
+    var insights = [];
+    var gap = secPct[3] - secPct[2];
+    if (gap >= 0.15) {
+      insights.push('<b>เน้นนำเสนอมากกว่าถามและฟัง:</b> คะแนนการนำเสนอ (' + Math.round(secPct[3] * 100) + '%) สูงกว่าการค้นหาความต้องการ (' + Math.round(secPct[2] * 100) + '%) อย่างชัดเจน สะท้อนว่าคุณอาจพูดมากกว่าฟัง แนวทางการขายเชิงที่ปรึกษาแนะนำสัดส่วน ถามประมาณ 50% / ฟัง 30–40% / นำเสนอ 10–20%');
+    } else if (-gap >= 0.15) {
+      insights.push('<b>เข้าใจลูกค้าดี แต่นำเสนอยังไม่เต็มที่:</b> คะแนนการค้นหาความต้องการ (' + Math.round(secPct[2] * 100) + '%) สูงกว่าการนำเสนอ (' + Math.round(secPct[3] * 100) + '%) ลองนำสิ่งที่ได้ฟังมาเชื่อมกับประโยชน์ของสินค้า ใช้หลักฐานสนับสนุน และให้ลูกค้ามีส่วนร่วมมากขึ้น');
+    }
+    if (rating('ตั้งใจฟัง') <= 2) {
+      insights.push('<b>การตั้งใจฟังยังน้อย:</b> เป็นทักษะที่มีน้ำหนักสูงสุดในแบบประเมินนี้ และเป็นรากฐานของการเข้าใจลูกค้า ลองฝึกไม่ขัดจังหวะ จดประเด็นสำคัญ และทวนสิ่งที่ลูกค้าพูดก่อนตอบ');
+    }
+    if (rating('ขายคุณค่า ไม่เน้นลดราคา') <= 2) {
+      insights.push('<b>พึ่งพาส่วนลดหรือสินค้าราคาถูก:</b> การใช้ราคาเป็นจุดขายหลักกดกำไรและทำให้ลูกค้าเปรียบเทียบที่ราคาอย่างเดียว ลองเน้นคุณค่าและประโยชน์ และหากต้องเจรจา ให้เสนอข้อแลกเปลี่ยนที่มีมูลค่าพอๆ กัน');
+    }
+    if (rating('การทำงานร่วมกันข้ามหน่วยงาน') <= 2) {
+      insights.push('<b>ประสานงานข้ามหน่วยงานน้อย:</b> การส่งมอบสิ่งที่สัญญากับลูกค้าต้องอาศัยทุกแผนกช่วยกัน ลองสร้างความสัมพันธ์กับทีมที่เกี่ยวข้อง แจ้งข้อมูลลูกค้าล่วงหน้า และขอบคุณเมื่อได้รับความช่วยเหลือ');
+    }
+    var insightHtml = insights.map(function(t){ return '<div class="insight-item">' + t + '</div>'; }).join('');
+    document.getElementById('insightContainer').innerHTML = insightHtml;
+    document.getElementById('insightCard').style.display = insights.length ? 'block' : 'none';
+
+    document.getElementById('stepsList').innerHTML = level.steps.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+    document.getElementById('quizForm').style.display = 'none';
+    document.querySelector('.intro').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById('retryBtn').addEventListener('click', function(){ location.reload(); });
+</script>
+</body>
+</html>
