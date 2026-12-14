@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop: Priority Matrix Challenge | The Bridge</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Sarabun','TH Sarabun New',sans-serif; background:#f3f5f8; color:#1f2937; line-height:1.6; padding:16px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  header { background:linear-gradient(135deg,#22314f,#3a5a8c); color:#fff; padding:26px 20px; border-radius:16px; text-align:center; margin-bottom:16px; }
+  header h1 { font-size:1.4rem; margin-bottom:4px; }
+  header .sub { font-size:1rem; opacity:.95; }
+  header .course { font-size:.85rem; opacity:.85; margin-top:8px; }
+  .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size:1.05rem; color:#22314f; margin-bottom:8px; }
+  .card p { font-size:.95rem; margin-bottom:8px; }
+  .scenario { background:#eef2f9; border-left:5px solid #3a5a8c; border-radius:8px; padding:10px 14px; font-size:.95rem; }
+  .matrix { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .matrix .mcell, .qstat .mcell { flex:1 1 calc(50% - 4px); min-width:0; }
+  .mcell { border-radius:10px; padding:10px 12px; color:#1f2937; font-size:.85rem; line-height:1.45; }
+  .mcell b { display:block; font-size:.95rem; }
+  .c1 { background:#fde8e6; border:1.5px solid #e8928a; } .c1 b { color:#a8281c; }
+  .c2 { background:#e6f3ec; border:1.5px solid #7fbf9b; } .c2 b { color:#1b6b43; }
+  .c3 { background:#fff4dc; border:1.5px solid #e6bb5c; } .c3 b { color:#8a5a00; }
+  .c4 { background:#eceff3; border:1.5px solid #b4bcc8; } .c4 b { color:#4a5563; }
+  .axis { font-size:.78rem; color:#777; margin-top:6px; }
+  .progress-wrap { background:#e5e9f0; border-radius:8px; height:8px; margin-top:12px; overflow:hidden; }
+  .progress-bar { background:#3a5a8c; height:100%; width:0%; transition:width .25s; }
+  .progress-label { font-size:.85rem; color:#555; margin-top:6px; text-align:right; }
+  .item { background:#fff; border:1px solid #e5e9f0; border-radius:12px; padding:14px; margin-bottom:12px; transition:border-color .2s, box-shadow .2s; }
+  .item.missing { border-color:#e05252; box-shadow:0 0 0 2px rgba(224,82,82,.15); }
+  .i-head { display:flex; gap:10px; margin-bottom:10px; }
+  .i-num { background:#3a5a8c; color:#fff; min-width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.82rem; flex-shrink:0; margin-top:2px; }
+  .i-text { font-size:.97rem; min-width:0; }
+  .fn { display:block; font-size:.74rem; font-weight:700; color:#3a5a8c; letter-spacing:.03em; text-transform:uppercase; }
+  .qbtns { display:flex; flex-wrap:wrap; gap:8px; }
+  .qbtns .opt-btn { flex:1 1 calc(50% - 4px); min-width:0; }
+  .opt-btn { background:#f8f9fb; border:1.5px solid #e2e6ec; border-radius:10px; padding:9px 8px; font-family:inherit; font-size:.88rem; cursor:pointer; color:#1f2937; text-align:center; transition:all .15s; line-height:1.35; }
+  .opt-btn b { display:block; font-size:.95rem; }
+  .opt-btn:hover { background:#eef2f9; }
+  .opt-btn[data-v="1"].selected { background:#d9534f; border-color:#d9534f; color:#fff; }
+  .opt-btn[data-v="2"].selected { background:#2e8b5a; border-color:#2e8b5a; color:#fff; }
+  .opt-btn[data-v="3"].selected { background:#d89a1d; border-color:#d89a1d; color:#fff; }
+  .opt-btn[data-v="4"].selected { background:#6b7686; border-color:#6b7686; color:#fff; }
+  #submitBtn { width:100%; background:#3a5a8c; color:#fff; border:none; border-radius:12px; padding:14px; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; margin-top:4px; }
+  #submitBtn:hover { background:#22314f; }
+  #warnMsg { display:none; background:#fdecec; color:#a33; border:1px solid #f0bcbc; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:.9rem; text-align:center; }
+  #results { display:none; }
+  .score-box { text-align:center; padding:6px 0 10px; }
+  .score-box .big { font-size:2.6rem; font-weight:700; color:#22314f; line-height:1.2; }
+  .score-box .sub { color:#666; font-size:.9rem; }
+  .qstat { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .qstat .mcell span { display:block; font-weight:700; font-size:1.05rem; color:#1f2937; }
+  .review { border-radius:10px; padding:10px 14px; margin-bottom:8px; border:1px solid #e5e9f0; font-size:.9rem; }
+  .review.ok { background:#eefbf2; border-color:#bfe8cc; }
+  .review.no { background:#fdf1f1; border-color:#f3c7c7; }
+  .review .r-top { display:flex; justify-content:space-between; gap:8px; font-weight:700; margin-bottom:2px; }
+  .tag { font-size:.75rem; font-weight:700; padding:1px 10px; border-radius:12px; color:#fff; white-space:nowrap; }
+  .tag.ok { background:#2f9e5c; } .tag.no { background:#d9534f; }
+  .review .r-line { color:#444; margin-top:2px; }
+  .disclaimer { font-size:.8rem; color:#777; margin-top:10px; line-height:1.5; }
+  #retryBtn { width:100%; background:#fff; color:#3a5a8c; border:2px solid #3a5a8c; border-radius:12px; padding:12px; font-size:1rem; font-weight:600; font-family:inherit; cursor:pointer; }
+  footer { text-align:center; font-size:.8rem; color:#888; padding:18px 0; }
+  @media (max-width:480px){ header h1{font-size:1.2rem;} .score-box .big{font-size:2.2rem;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Workshop: Priority Matrix Challenge</h1>
+    <div class="course">Professional Workplace Effectiveness – Level 1: Officer<br>Module 3: Proactive Working Behavior</div>
+  </header>
+
+  <div id="intro">
+    <div class="card">
+      <h2>ใบงานสำหรับผู้เข้าอบรม (30 Task Cards)</h2>
+      <div class="scenario"><b>สถานการณ์จำลอง:</b> ขณะนี้เวลา 09.00 น. ของวันทำงาน ให้แต่ละกลุ่มวิเคราะห์ว่างานต่อไปนี้ควรอยู่ใน Quadrant ใด พร้อมอธิบายเหตุผลและแนวทางจัดการงาน</div>
+      <div class="matrix">
+        <div class="mcell c1"><b>Quadrant 1</b>ด่วน และ สำคัญ</div>
+        <div class="mcell c2"><b>Quadrant 2</b>สำคัญ แต่ ไม่ด่วน</div>
+        <div class="mcell c3"><b>Quadrant 3</b>ด่วน แต่ ไม่สำคัญ</div>
+        <div class="mcell c4"><b>Quadrant 4</b>ไม่ด่วน และ ไม่สำคัญ</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">จัดแล้ว 0 / 30 งาน</div>
+    </div>
+  </div>
+
+  <div id="warnMsg">กรุณาจัดงานให้ครบทั้ง 30 ข้อก่อนตรวจคำตอบ (ข้อที่ยังไม่ได้เลือกจะมีกรอบสีแดง)</div>
+
+  <div id="quizForm"></div>
+
+  <div id="results">
+    <div class="card">
+      <div class="score-box">
+        <div class="sub">คะแนนที่จัดถูกต้อง</div>
+        <div class="big" id="scoreBig">0 / 30</div>
+      </div>
+      <div class="qstat" id="qstat"></div>
+    </div>
+    <div class="card">
+      <h2>ทบทวนรายข้อ</h2>
+      <div id="reviewList"></div>
+      <div class="disclaimer">* คำตอบแนะนำ (Quadrant ที่ระบุว่าถูกต้อง) คำอธิบายความหมายของแต่ละ Quadrant และหน้าสรุปผลนี้ จัดทำเพิ่มเติมโดยทีมงาน เนื่องจากเอกสารต้นฉบับเป็นใบงานเปล่าที่ไม่มีเฉลย ผู้เข้าอบรมอาจเห็นต่างได้หากมีเหตุผลสนับสนุน ควรใช้เป็นประเด็นอภิปรายในกลุ่ม</div>
+    </div>
+    <button id="retryBtn">ทำกิจกรรมอีกครั้ง</button>
+  </div>
+
+  <footer>The Bridge Co., Ltd. · Workshop: Priority Matrix Challenge</footer>
+</div>
+
+<script>
+  var QN = {
+    1:{ name:'Quadrant 1', desc:'ด่วน และ สำคัญ', cls:'c1' },
+    2:{ name:'Quadrant 2', desc:'สำคัญ แต่ไม่ด่วน', cls:'c2' },
+    3:{ name:'Quadrant 3', desc:'ด่วน แต่ไม่สำคัญ', cls:'c3' },
+    4:{ name:'Quadrant 4', desc:'ไม่ด่วน และไม่สำคัญ', cls:'c4' }
+  };
+
+  var tasks = [
+    { f:"Customer Service", t:"ลูกค้าแจ้งว่าชำระเงินแล้ว แต่ยอดค้างชำระยังไม่ถูกปรับปรุง และใกล้ถึงกำหนดชำระเงิน", a:1 },
+    { f:"Human Resources", t:"เตรียมแผนการฝึกอบรมและพัฒนาพนักงานสำหรับไตรมาสถัดไป", a:2 },
+    { f:"Administration", t:"เพื่อนร่วมงานขอให้ช่วยจองห้องประชุมทันที ทั้งที่สามารถจองผ่านระบบได้ด้วยตนเอง", a:3 },
+    { f:"Accounting", t:"ใช้เวลาตกแต่งสีและรูปแบบรายงานภายในเพิ่มเติม ทั้งที่รายงานเดิมถูกต้องและใช้งานได้ดี", a:4 },
+    { f:"IT", t:"ระบบที่ใช้ให้บริการลูกค้าขัดข้อง ส่งผลให้หลายหน่วยงานไม่สามารถปฏิบัติงานได้", a:1 },
+    { f:"Credit Approval", t:"วิเคราะห์สาเหตุที่คำขอสินเชื่อถูกส่งกลับเนื่องจากข้อมูลไม่ครบถ้วนบ่อยครั้ง", a:2 },
+    { f:"Marketing", t:"ได้รับคำขอด่วนให้ส่งไฟล์สื่อประชาสัมพันธ์ที่ผู้ขอสามารถดาวน์โหลดจาก Shared Folder ได้เอง", a:3 },
+    { f:"General Affairs", t:"จัดเรียงอุปกรณ์สำนักงานใหม่เพื่อความสวยงาม ทั้งที่ไม่มีปัญหาในการใช้งาน", a:4 },
+    { f:"Compliance", t:"พบว่ามีการส่งข้อมูลส่วนบุคคลของลูกค้าไปยังผู้รับที่ไม่ได้รับอนุญาต", a:1 },
+    { f:"Debt Collection", t:"วิเคราะห์สาเหตุที่ไม่สามารถติดต่อลูกค้าบางกลุ่มได้ เพื่อปรับปรุงแนวทางการทำงานให้เหมาะสมและเป็นไปตามข้อกำหนด", a:2 },
+    { f:"Finance", t:"พบยอดเงินผิดปกติในรายการที่ต้องตรวจสอบและปิดยอดภายในวันนี้", a:1 },
+    { f:"Branch Operations", t:"ศึกษาคำถามที่ลูกค้าสอบถามบ่อย เพื่อนำมาจัดทำ FAQ สำหรับพนักงาน", a:2 },
+    { f:"Human Resources", t:"เพื่อนร่วมงานขอให้ช่วยค้นหาแบบฟอร์มทั่วไปทันที ทั้งที่มีอยู่ในระบบ HR และสามารถดาวน์โหลดเองได้", a:3 },
+    { f:"Customer Service", t:"เปิดอ่านข้อความในกลุ่มสนทนาส่วนตัวที่ไม่เกี่ยวข้องกับการทำงานระหว่างเวลางาน", a:4 },
+    { f:"Credit Approval", t:"พบข้อมูลสำคัญไม่ตรงกันในคำขอสินเชื่อที่กำลังจะเข้าสู่กระบวนการพิจารณา", a:1 },
+    { f:"Risk Management", t:"วิเคราะห์แนวโน้มความเสี่ยงจากข้อมูลย้อนหลัง เพื่อเตรียมมาตรการป้องกันในอนาคต", a:2 },
+    { f:"IT", t:"ผู้ใช้งานขอให้ช่วยเปลี่ยนภาพพื้นหลังหน้าจอคอมพิวเตอร์ทันที ทั้งที่สามารถทำเองได้และไม่มีผลต่อการทำงาน", a:3 },
+    { f:"Marketing", t:"ใช้เวลาค้นหารูปภาพเพิ่มเติมสำหรับเอกสารร่างที่ไม่ได้อยู่ในแผนการใช้งาน", a:4 },
+    { f:"Call Center", t:"ถึงเวลาที่รับปากว่าจะติดต่อกลับลูกค้าเกี่ยวกับข้อร้องเรียน แต่ยังไม่ได้ดำเนินการ", a:1 },
+    { f:"Internal Audit", t:"เตรียมข้อมูลและเอกสารสำหรับการตรวจสอบภายในที่จะเกิดขึ้นในเดือนหน้า", a:2 },
+    { f:"Administration", t:"ได้รับเชิญให้เข้าร่วมประชุมด่วนที่ไม่เกี่ยวข้องกับหน้าที่ และมีผู้รับผิดชอบโดยตรงเข้าร่วมแล้ว", a:3 },
+    { f:"General Affairs", t:"ใช้เวลาจัดระเบียบไฟล์ส่วนตัวที่ไม่เกี่ยวข้องกับงานในช่วงเวลาทำงาน", a:4 },
+    { f:"Debt Collection", t:"พบข้อผิดพลาดในข้อมูลที่กำลังจะนำไปใช้ติดต่อลูกค้า ซึ่งอาจส่งผลกระทบต่อสิทธิของลูกค้า", a:1 },
+    { f:"Accounting", t:"จัดทำ Checklist เพื่อลดข้อผิดพลาดในการตรวจสอบและกระทบยอดบัญชีประจำเดือน", a:2 },
+    { f:"Finance", t:"ได้รับคำขอด่วนให้ส่งสำเนารายงานทั่วไปที่ผู้ขอมีสิทธิ์เข้าถึงผ่านระบบอยู่แล้ว", a:3 },
+    { f:"Business Planning", t:"วิเคราะห์แนวโน้มผลการดำเนินงานเพื่อค้นหาโอกาสในการปรับปรุงประสิทธิภาพระยะยาว", a:2 },
+    { f:"Legal", t:"ได้รับเอกสารทางกฎหมายที่มีกำหนดตอบกลับภายในวันนี้ และต้องรีบประสานผู้รับผิดชอบ", a:1 },
+    { f:"Branch Operations", t:"พูดคุยเรื่องส่วนตัวกับเพื่อนร่วมงานเป็นเวลานานโดยไม่เกี่ยวข้องกับงาน", a:4 },
+    { f:"Quality Assurance", t:"วิเคราะห์ข้อร้องเรียนที่เกิดขึ้นซ้ำ ๆ เพื่อเสนอแนวทางปรับปรุงมาตรฐานการบริการ", a:2 },
+    { f:"Procurement", t:"ได้รับคำขอด่วนให้ตรวจสอบราคาวัสดุสำนักงานทั่วไปที่มีข้อมูลอยู่ในรายการราคากลางและผู้ขอสามารถตรวจสอบเองได้", a:3 }
+  ];
+
+  var answers = {};
+  var form = document.getElementById('quizForm');
+  var h = '';
+  tasks.forEach(function(task, i){
+    h += '<div class="item" id="q-' + i + '"><div class="i-head"><span class="i-num">' + (i + 1) + '</span><span class="i-text"><span class="fn">' + task.f + '</span>' + task.t + '</span></div><div class="qbtns">';
+    [1,2,3,4].forEach(function(v){
+      h += '<button type="button" class="opt-btn" data-q="' + i + '" data-v="' + v + '"><b>Quadrant ' + v + '</b>' + QN[v].desc + '</button>';
+    });
+    h += '</div></div>';
+  });
+  h += '<button type="button" id="submitBtn">ตรวจคำตอบ</button>';
+  form.innerHTML = h;
+
+  function updateProgress(){
+    var c = Object.keys(answers).length;
+    document.getElementById('progressBar').style.width = (c / tasks.length * 100) + '%';
+    document.getElementById('progressLabel').textContent = 'จัดแล้ว ' + c + ' / ' + tasks.length + ' งาน';
+  }
+
+  document.querySelectorAll('.opt-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var q = btn.getAttribute('data-q');
+      answers[q] = parseInt(btn.getAttribute('data-v'), 10);
+      document.querySelectorAll('.opt-btn[data-q="' + q + '"]').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      document.getElementById('q-' + q).classList.remove('missing');
+      updateProgress();
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', function(){
+    var missing = [];
+    for (var i = 0; i < tasks.length; i++) { if (!answers[i]) missing.push(i); }
+    if (missing.length) {
+      document.getElementById('warnMsg').style.display = 'block';
+      missing.forEach(function(i){ document.getElementById('q-' + i).classList.add('missing'); });
+      document.getElementById('q-' + missing[0]).scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    document.getElementById('warnMsg').style.display = 'none';
+
+    var score = 0;
+    var right = { 1:0, 2:0, 3:0, 4:0 };
+    var total = { 1:0, 2:0, 3:0, 4:0 };
+    var rv = '';
+    tasks.forEach(function(task, i){
+      var ok = (answers[i] === task.a);
+      total[task.a]++;
+      if (ok) { score++; right[task.a]++; }
+      rv += '<div class="review ' + (ok ? 'ok' : 'no') + '"><div class="r-top"><span>ข้อ ' + (i + 1) + '</span><span class="tag ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'ถูก' : 'ควรทบทวน') + '</span></div>' +
+        '<div><span class="fn">' + task.f + '</span>' + task.t + '</div>' +
+        '<div class="r-line">คำตอบของคุณ: Quadrant ' + answers[i] + ' (' + QN[answers[i]].desc + ')</div>' +
+        (ok ? '' : '<div class="r-line"><b>คำตอบแนะนำ: Quadrant ' + task.a + ' (' + QN[task.a].desc + ')</b></div>') + '</div>';
+    });
+    document.getElementById('scoreBig').textContent = score + ' / ' + tasks.length;
+    var qs = '';
+    [1,2,3,4].forEach(function(v){
+      qs += '<div class="mcell ' + QN[v].cls + '"><b>' + QN[v].name + '</b>' + QN[v].desc + '<span>' + right[v] + ' / ' + total[v] + ' ข้อ</span></div>';
+    });
+    document.getElementById('qstat').innerHTML = qs;
+    document.getElementById('reviewList').innerHTML = rv;
+
+    document.getElementById('quizForm').style.display = 'none';
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById('retryBtn').addEventListener('click', function(){
+    Object.keys(answers).forEach(function(k){ delete answers[k]; });
+    document.querySelectorAll('.opt-btn.selected').forEach(function(b){ b.classList.remove('selected'); });
+    document.querySelectorAll('.item.missing').forEach(function(q){ q.classList.remove('missing'); });
+    updateProgress();
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('quizForm').style.display = '';
+    document.getElementById('intro').style.display = '';
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>
